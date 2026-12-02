@@ -1,5 +1,5 @@
 #!/bin/bash
-v='2.93'
+v='2.94'
 rpaurl='https://raw.githubusercontent.com/Shizmob/rpatool/master/rpatool'
 
 clear
@@ -224,9 +224,9 @@ perl -0777 -i -pe 's/'"$patt"'/'"$repl"'/mg' $fn
 #I swear to god they've hired a dev who charges by the hour or something. Rewriting all this doesn't make the code run faster or any clearer (or, at least, it shouldn't according to all the python evangelists)
 #Either way, I now have to explicitly add the char param in there. This is going to break a fair amount of mods too.
 #screen relationships_status(status, 
-patt='screen relationships_status\(status, '
-repl='screen relationships_status(status, char=None, '
-perl -0777 -i -pe 's/'"$patt"'/'"$repl"'/mg' $fn
+#patt='screen relationships_status\(status, '
+#repl='screen relationships_status(status, char=None, '
+#perl -0777 -i -pe 's/'"$patt"'/'"$repl"'/mg' $fn
 
 
 
@@ -266,10 +266,10 @@ perl -0777 -i -pe 's/'"$patt"'/'"$repl"'/mg' $fn
 #                        add "characters/[C.tag]/images/photo.webp" align (0.5, 0.5) zoom 0.13
 #also, the friendship system was re-rewritten so that all friendships are put under the all_Frienships global variable
 #Ex. all_Friendships["JeanGrey_Rogue"]._score has the actual score, but also the different levels.
-patt='(?P<tabs> +)add "characters\/\[C\.tag\]\/images\/photo\.webp" align (?P<align>\([0-9., ]+\)) zoom (?P<zoom>0\.[0-9]+)'
+patt='(?P<ws>[\t ]+)text node_names\[tag\]\.upper\(\) align \(0.0, 0.5\) size \(text_size \+ 2\)'
 #repl='$+{tabs}imagebutton idle f"characters\/{C\.tag}\/images\/photo.webp" align $+{align}:\n$+{tabs}    at transform:\n$+{tabs}        zoom 0.13\n$+{tabs}    action SetDict(relationships_Entry.friendship, f"{C}", relationships_Entry.friendship[C] + 50)'
 #repl='$+{tabs}imagebutton idle f"characters\/{C.tag}\/images\/photo.webp" align $+{align}:\n$+{tabs}    at transform:\n$+{tabs}        zoom 0.13\n$+{tabs}    action SetField(all_Friendships[_create_friendship_key(Entry, C)], "_score", all_Friendships[_create_friendship_key(Entry, C)]._score + 50)'
-repl='$+{tabs}imagebutton idle f"characters\/{C.tag}\/images\/photo.webp" align $+{align}:\n$+{tabs}    at transform:\n$+{tabs}        zoom 0.13\n$+{tabs}    action SetField(all_Friendships[create_friendship_key(Entry, C)], "_score", all_Friendships[create_friendship_key(Entry, C)]._score + 50)'
+repl='$+{ws}textbutton "{size=" + str(text_size + 2) + "} {" + node_names[tag].upper() + "}" anchor (0.0, 0.5):\n$+{ws}    action SetField(all_Friendships[create_friendship_key(Pair[0], Pair[1])], "_score", all_Friendships[create_friendship_key(Pair[0], Pair[1])]._score + 50)'
 
 
 perl -0777 -i -pe 's/'"$patt"'/'"$repl"'/mg' $fn
