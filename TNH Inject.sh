@@ -205,8 +205,10 @@ fn='./interfaces/menu/relationships.rpy'
 cp $fn $fn.orig
 
 #turns text for both love and trust into textbuttons
-patt='(?P<tabs1> +)text "\[Entry\.(?P<lt>love|trust)\]"(?P<pos> anchor \([0-9.]+, [0-9.]+\) pos \(0\.[0-9]+, 0\.[0-9]+\)):[ \n]+font "(?P<font>[a-zA-Z_]+\.[a-zA-Z]{3,6})"[ \n]+size (?P<size>[0-9]+)[ \n]+color "[a-z0-9#]+"'
-repl='$+{tabs1}textbutton "{size=$+{size}}{font=$+{font}}" + "[Entry.$+{lt}]"$+{pos}:\n$+{tabs1}    action SetField(Entry, "$+{lt}", Entry.$+{lt} + 100)'
+#                action SetField(Entry, flavor, getattr(Entry, flavor) + 100)
+
+patt='(?P<ws> +)action NullAction\(\)[\n\r\t ]+tooltip describe_approval_owed\(Entry, flavor\)'
+repl='$+{ws}action SetField(Entry, flavor, getattr(Entry, flavor) + 100)\n$+{ws}tooltip describe_approval_owed(Entry, flavor)'
 
 perl -0777 -i -pe 's/'"$patt"'/'"$repl"'/mg' $fn
 
@@ -239,16 +241,19 @@ patt='(?P<t1> +)text "\[status.upper\(\)\]" anchor \(0\.5, 0\.5\) pos \(0\.5, 0\
 repl='$+{t1}textbutton "{size=[text_size]}{color=[text_color]}" + "[status.upper()]" anchor (0.5, 0.5) pos (0.5, 0.85):\n$+{t2}action SetDict(char._status, status, 0)'
 perl -0777 -i -pe 's/'"$patt"'/'"$repl"'/mg' $fn
 
-#adding the character into the relationships_status() call
-patt='(?P<t1> {2,})use relationships_status\([\n]+(?P<t2> {2,})(?P<status>[a-zA-Z"]+),[\n]+'
-repl='$+{t1}use relationships_status(\n$+{t2}$+{status},\n$+{t2}char = Entry,\n'
-perl -0777 -i -pe 's/'"$patt"'/'"$repl"'/mg' $fn
 
-#adding button that allows for removal of cheating
-#        text "RELATIONSHIP STATUS" anchor (0.0, 0.5) pos (0.495, 0.297):
-patt='        text "RELATIONSHIP STATUS" anchor \(0\.0, 0\.5\) pos \((?P<posX>[0-9.]+), (?P<posY>[0-9.]+)\):[\n]+            font "agency_fb\.ttf"[\n]+[\n]+            size 28'
-repl='        textbutton "{size=28}{font=agency_fb.ttf} RELATIONSHIP STATUS" anchor (0.0, 0.5) pos ($+{posX}, $+{posY}):\n            action Function(removeCheating, Entry)'
-perl -0777 -i -pe 's/'"$patt"'/'"$repl"'/mg' $fn
+#removed as of v0.9c stable
+#adding the character into the relationships_status() call
+#patt='(?P<t1> {2,})use relationships_status\([\n]+(?P<t2> {2,})(?P<status>[a-zA-Z"]+),[\n]+'
+#repl='$+{t1}use relationships_status(\n$+{t2}$+{status},\n$+{t2}char = Entry,\n'
+#perl -0777 -i -pe 's/'"$patt"'/'"$repl"'/mg' $fn
+#
+##adding button that allows for removal of cheating
+##        text "RELATIONSHIP STATUS" anchor (0.0, 0.5) pos (0.495, 0.297):
+##text label style "relationship_label_text" size (text_size - 4)
+#patt='        text "RELATIONSHIP STATUS" anchor \(0\.0, 0\.5\) pos \((?P<posX>[0-9.]+), (?P<posY>[0-9.]+)\):[\n]+            font "agency_fb\.ttf"[\n]+[\n]+            size 28'
+#repl='        textbutton "{size=28}{font=agency_fb.ttf} RELATIONSHIP STATUS" anchor (0.0, 0.5) pos ($+{posX}, $+{posY}):\n            action Function(removeCheating, Entry)'
+#perl -0777 -i -pe 's/'"$patt"'/'"$repl"'/mg' $fn
 
 
 #friendship is the best thing ever! (allows for clicking on friendship to increase it by 50)
@@ -263,7 +268,8 @@ perl -0777 -i -pe 's/'"$patt"'/'"$repl"'/mg' $fn
 #Ex. all_Friendships["JeanGrey_Rogue"]._score has the actual score, but also the different levels.
 patt='(?P<tabs> +)add "characters\/\[C\.tag\]\/images\/photo\.webp" align (?P<align>\([0-9., ]+\)) zoom (?P<zoom>0\.[0-9]+)'
 #repl='$+{tabs}imagebutton idle f"characters\/{C\.tag}\/images\/photo.webp" align $+{align}:\n$+{tabs}    at transform:\n$+{tabs}        zoom 0.13\n$+{tabs}    action SetDict(relationships_Entry.friendship, f"{C}", relationships_Entry.friendship[C] + 50)'
-repl='$+{tabs}imagebutton idle f"characters\/{C.tag}\/images\/photo.webp" align $+{align}:\n$+{tabs}    at transform:\n$+{tabs}        zoom 0.13\n$+{tabs}    action SetField(all_Friendships[_create_friendship_key(Entry, C)], "_score", all_Friendships[_create_friendship_key(Entry, C)]._score + 50)'
+#repl='$+{tabs}imagebutton idle f"characters\/{C.tag}\/images\/photo.webp" align $+{align}:\n$+{tabs}    at transform:\n$+{tabs}        zoom 0.13\n$+{tabs}    action SetField(all_Friendships[_create_friendship_key(Entry, C)], "_score", all_Friendships[_create_friendship_key(Entry, C)]._score + 50)'
+repl='$+{tabs}imagebutton idle f"characters\/{C.tag}\/images\/photo.webp" align $+{align}:\n$+{tabs}    at transform:\n$+{tabs}        zoom 0.13\n$+{tabs}    action SetField(all_Friendships[create_friendship_key(Entry, C)], "_score", all_Friendships[create_friendship_key(Entry, C)]._score + 50)'
 
 
 perl -0777 -i -pe 's/'"$patt"'/'"$repl"'/mg' $fn
@@ -275,8 +281,9 @@ echo -e "${BGreen}${fn} patched$NC"
 fn='./core/friendships/__init__.py'
 cp $fn $fn.orig
 
+#and as of post v0.9c-beta, _create_friendship_key() is now create_friendship_key()
 patt='from \.mechanics import \('
-repl='from .mechanics import (\n    _create_friendship_key,'
+repl='from .mechanics import (\n    create_friendship_key,'
 perl -0777 -i -pe 's/'"$patt"'/'"$repl"'/mg' $fn
 
 echo -e "${BGreen}${fn} patched$NC"
@@ -286,7 +293,7 @@ fn='./definitions/core.rpy'
 cp $fn $fn.orig
 
 patt='(?P<tabs> *)from core\.friendships import \('
-repl='$+{tabs}from core.friendships import (\n$+{tabs}    _create_friendship_key,'
+repl='$+{tabs}from core.friendships import (\n$+{tabs}    create_friendship_key,'
 
 perl -0777 -i -pe 's/'"$patt"'/'"$repl"'/mg' $fn
 echo -e "${BGreen}${fn} patched$NC"
@@ -351,9 +358,10 @@ cp $fn $fn.orig
 #patt='max_stat = max_stats\[season - 1\] if persistent\.stat_caps else 1000'
 #repl='max_stat = max_stats[season - 1] if persistent.stat_caps else 99999'
 
-#    max_stat = MAX_STATS[store.season] if store.persistent.stat_caps else MAX_STATS[Season.Summer]
-patt='max_stat = MAX_STATS\[store.season\] if store\.persistent\.stat_caps else .+'
-repl='max_stat = MAX_STATS[store.season] if store.persistent\.stat_caps else 999999'
+#0.9c-beta-31    max_stat = MAX_STATS[store.season] if store.persistent.stat_caps else MAX_STATS[Season.Summer]
+#0.9c-stable MAX_STATS[store.season] if store.persistent.stat_caps else MAX_STATS[Season.Summer]
+patt='MAX_STATS\[store.season\] if store\.persistent\.stat_caps else .+'
+repl='MAX_STATS[store.season] if store.persistent\.stat_caps else 999999'
 
 perl -0777 -i -pe 's/'"$patt"'/'"$repl"'/mg' $fn
 echo -e "${BGreen}${fn} patched$NC"
@@ -395,14 +403,30 @@ echo -e "${BGreen}${fn} patched$NC"
 fn='./core/sex/request.py'
 cp $fn $fn.orig
 
-patt='if Location not in store.GameState\.BEDROOMS and not Location\.check_trait\("shower"\)'
-repl='if not Character.check_trait("exhibitionist") and Location not in store.GameState.BEDROOMS and not Location.check_trait("shower")'
+#patt='if Location not in store.GameState\.BEDROOMS and not Location\.check_trait\("shower"\)'
+#repl='if not Character.check_trait("exhibitionist") and Location not in store.GameState.BEDROOMS and not Location.check_trait("shower")'
 
+#    if not Group or Room is None or Room is store.Away or (Room is not store.Player.Room and all(Room is not C.Room for C in Group)):
+patt='(?P<ws> +)Group = set\(as_Character_list\(Characters\)\)'
+repl='$+{ws}Group = set\(as_Character_list\(Characters\)\)\n$+{ws}if len([c for c in Group if not c.check_trait("exhibitionist")]) <= 0:\n$+{ws}$+{ws}return True\n\n'
 perl -0777 -i -pe 's/'"$patt"'/'"$repl"'/mg' $fn
+
+
 
 echo -e "${BGreen}${fn} patched$NC"
 
+
 #>>>>>>>enable button to show up even in "bad" locations
+#The below as unified and, somehow not, as of v0.9c stable. This was still the case during the v0.9c-beta
+#fn='./interfaces/interactions.rpy'
+#cp $fn $fn.orig
+#
+#patt='if check_approval\(Character, threshold = "hookup"\) and len\(Player\.Location\.Visible\) == 1 and Player\.Location in \{Character\.Room, Player\.Room\} and not Player\.Location\.Shower\.Visible:'
+#repl='if check_approval(Character, threshold = "hookup") and (Character.check_trait("exhibitionist") or (len(Player.Location.Visible) == 1 and Player.Location in {Character.Room, Player.Room} and not Player.Location.Shower.Visible)):'
+#perl -0777 -i -pe 's/'"$patt"'/'"$repl"'/mg' $fn
+#
+#echo -e "${BGreen}${fn} patched$NC"
+
 fn='./interfaces/interactions.rpy'
 cp $fn $fn.orig
 
@@ -411,6 +435,8 @@ repl='if check_approval(Character, threshold = "hookup") and (Character.check_tr
 perl -0777 -i -pe 's/'"$patt"'/'"$repl"'/mg' $fn
 
 echo -e "${BGreen}${fn} patched$NC"
+
+
 
 #>>>>>>>>giving another way (the other is via wearing cum 10 or more times) to add the trait exhibitionist
 fn='./core/clothing/interfaces.py'
